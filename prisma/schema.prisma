@@ -1,0 +1,132 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id String @id @default(uuid())
+
+  // ID real que viene de Clerk
+  clerkId String @unique
+
+  email String @unique
+
+  dwollaCustomerUrl String?
+  dwollaCustomerId  String?
+
+  firstName String
+  lastName  String
+  name      String
+
+  address1    String
+  city        String
+  state       String
+  postalCode  String
+  dateOfBirth String
+  ssn         String
+
+  // Relaciones
+  banks    Bank[]
+  accounts Account[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Bank {
+  id String @id @default(uuid())
+
+  bankId           String
+  accessToken      String
+  fundingSourceUrl String
+  shareableId      String
+
+  // Relaciones
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  accounts Account[]
+
+  // Para transferencias entre bancos
+  sentTransactions     Transaction[] @relation("SenderBank")
+  receivedTransactions Transaction[] @relation("ReceiverBank")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Account {
+  id String @id @default(uuid())
+
+  availableBalance Float
+  currentBalance   Float
+
+  officialName  String
+  mask          String
+  institutionId String
+  name          String
+  type          String
+  subtype       String
+
+  appwriteItemId String
+  shareableId    String
+
+  // Relaciones
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  bankId String
+  bank   Bank   @relation(fields: [bankId], references: [id])
+
+  transactions Transaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([bankId])
+}
+
+model Transaction {
+  id String @id @default(uuid())
+
+  name           String
+  paymentChannel String
+  type           String
+
+  amount   Float
+  pending  Boolean
+  category String
+  date     String
+  image    String
+  channel  String
+
+  // Cuenta origen
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id])
+
+  // Transferencias entre bancos (opcional)
+  senderBankId String?
+  senderBank   Bank?   @relation("SenderBank", fields: [senderBankId], references: [id])
+
+  receiverBankId String?
+  receiverBank   Bank?   @relation("ReceiverBank", fields: [receiverBankId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([accountId])
+  @@index([senderBankId])
+  @@index([receiverBankId])
+}

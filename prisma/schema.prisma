@@ -21,16 +21,11 @@ model User {
 
   email String @unique
 
-  dwollaCustomerUrl String?
-  dwollaCustomerId  String?
-
   firstName String
   lastName  String
-  name      String
 
-  address1    String
+  address     String
   city        String
-  state       String
   postalCode  String
   dateOfBirth String
   ssn         String
